@@ -10,10 +10,11 @@ export default defineConfig({
   description: 'Từ điển Y tế Công cộng Oxford song ngữ Anh–Việt: tra cứu 5.190 thuật ngữ offline',
   cleanUrls: true,
   lastUpdated: false,
+  appearance: false,
   srcExclude: ['NAVIGATION_RULE.md'],
 
   head: [
-    ['meta', { name: 'theme-color', content: '#2563eb' }],
+    ['meta', { name: 'theme-color', content: '#0066cc' }],
     ['link', { rel: 'stylesheet', href: '/vendor/katex/katex.min.css' }],
     [
       'script',
@@ -66,8 +67,5 @@ export default defineConfig({
     },
 
     returnToTopLabel: 'Lên đầu trang',
-    darkModeSwitchLabel: 'Giao diện',
-    lightModeSwitchTitle: 'Chuyển sang giao diện sáng',
-    darkModeSwitchTitle: 'Chuyển sang giao diện tối',
   },
 });
