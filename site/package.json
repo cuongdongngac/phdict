@@ -1,0 +1,16 @@
+{
+  "name": "oxford-ph-dict",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vitepress dev .",
+    "build": "vitepress build .",
+    "preview": "vitepress preview .",
+    "convert": "node ../_tools/lexonomy-to-json.mjs",
+    "check": "node ../_tools/check-dict.mjs"
+  },
+  "devDependencies": {
+    "katex": "^0.16.11",
+    "vitepress": "^1.6.3"
+  }
+}

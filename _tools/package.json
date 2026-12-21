@@ -1,0 +1,9 @@
+{
+  "name": "oxford-ph-dict-tools",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@napi-rs/canvas": "^0.1.70",
+    "pdfjs-dist": "^5.0.0"
+  }
+}

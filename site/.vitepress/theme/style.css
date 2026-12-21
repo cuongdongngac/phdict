@@ -1,0 +1,280 @@
+:root {
+  --vp-layout-max-width: 1560px;
+  --vp-c-brand-1: #2563eb;
+  --vp-c-brand-2: #1d4ed8;
+  --vp-c-brand-3: #1e40af;
+  --vp-c-brand-soft: rgba(37, 99, 235, 0.12);
+  --book-safe-top: env(safe-area-inset-top, 0px);
+  --book-nav-offset: calc(var(--vp-nav-height) + var(--book-safe-top));
+}
+
+.dark {
+  --vp-c-brand-1: #60a5fa;
+  --vp-c-brand-2: #3b82f6;
+  --vp-c-brand-3: #2563eb;
+  --vp-c-brand-soft: rgba(96, 165, 250, 0.16);
+}
+
+html {
+  scroll-padding-top: calc(var(--book-nav-offset) + 56px);
+  max-width: 100%;
+  overflow-x: clip;
+  overscroll-behavior-x: none;
+}
+
+body {
+  max-width: 100%;
+  overflow-x: clip;
+  overscroll-behavior-x: none;
+}
+
+#app,
+.Layout {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+/* Fixed top navbar across ALL screen sizes (Desktop + Mobile) */
+.VPNav {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100% !important;
+  padding-top: var(--book-safe-top) !important;
+  background-color: var(--vp-c-bg) !important;
+  z-index: 50 !important;
+}
+
+.VPNavBar,
+.VPNavBar.has-sidebar,
+.VPNavBar .wrapper,
+.VPNavBar .container,
+.VPNavBar .title,
+.VPNavBar .content,
+.VPNavBar .content-body {
+  background-color: var(--vp-c-bg) !important;
+}
+
+.VPNavBar {
+  border-bottom: 1px solid var(--vp-c-divider) !important;
+}
+
+.VPNavBar .divider,
+.VPNavBar .curtain {
+  display: none !important;
+}
+
+.VPNavBar .content,
+.VPNavBar .content-body {
+  min-width: 0;
+}
+
+.VPNavBar .content-body {
+  gap: 6px;
+}
+
+@media (max-width: 767px) {
+  .VPNavBar .wrapper {
+    padding: 0 4px 0 12px !important;
+  }
+
+  .VPNavBar .container {
+    max-width: 100% !important;
+    min-width: 0;
+  }
+
+  .VPNavBar .title {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    overflow: hidden;
+  }
+
+  .VPNavBar .title .title {
+    font-size: 14px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .VPNavBar .content {
+    flex: 0 0 auto !important;
+    min-width: 0;
+  }
+
+  .VPNavBar .content-body {
+    gap: 2px;
+  }
+
+  .VPNavBarSearch {
+    flex-grow: 0 !important;
+    padding-left: 0 !important;
+  }
+
+  .VPNavBarSearch .DocSearch-Button {
+    width: 34px !important;
+    padding: 0 6px !important;
+    justify-content: center;
+  }
+
+  .VPNavBarHamburger {
+    width: 38px !important;
+  }
+}
+
+.VPContent {
+  padding-top: var(--book-nav-offset) !important;
+}
+
+.VPLocalNav {
+  position: sticky !important;
+  top: var(--book-nav-offset) !important;
+  background-color: var(--vp-c-bg) !important;
+  z-index: 40 !important;
+}
+
+.VPNavScreen {
+  top: var(--book-nav-offset) !important;
+}
+
+/* Bilingual navigation labels (.nav-bi -> .nav-vi / .nav-en) */
+.nav-bi {
+  display: inline-flex;
+  flex-direction: column;
+  line-height: 1.3;
+}
+
+html:not([data-bilingual-mode='en']) .nav-bi .nav-en {
+  display: none;
+}
+
+html[data-bilingual-mode='en'] .nav-bi .nav-vi {
+  display: none;
+}
+
+.VPDocFooter .pager-link.next .nav-bi {
+  align-items: flex-end;
+}
+
+/* Full-width doc layout for the dictionary page */
+.VPDoc .container,
+.VPDoc .content,
+.VPDoc .content-container {
+  max-width: 100% !important;
+}
+
+.VPDoc .content-container {
+  margin: 0 auto;
+}
+
+/* Mobile container hardening */
+.VPContent,
+.VPDoc,
+.VPDoc .container,
+.VPDoc .content,
+.VPDoc .content-container,
+.VPDoc .main,
+.vp-doc {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+@media (max-width: 640px) {
+  .VPDoc {
+    padding: 20px 14px 88px !important;
+  }
+
+  .vp-doc h1 {
+    font-size: 1.65rem;
+    line-height: 1.28;
+  }
+}
+
+.vp-doc p,
+.vp-doc li,
+.vp-doc h1,
+.vp-doc h2,
+.vp-doc h3,
+.vp-doc a {
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+}
+
+/* Dictionary entries rendered inside Parallel blocks */
+.dict-entry {
+  line-height: 1.7;
+  overflow-wrap: break-word;
+}
+
+.dict-entry img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 10px auto;
+  border-radius: 8px;
+  background: #ffffff;
+  padding: 6px;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+}
+
+.dict-xref {
+  color: var(--vp-c-brand-1);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--vp-c-brand-1);
+  cursor: pointer;
+}
+
+.dict-xref:hover {
+  border-bottom-style: solid;
+}
+
+/* Fallback for formulas kept as raw LaTeX */
+.dict-math {
+  display: inline-block;
+  max-width: 100%;
+  overflow-x: auto;
+  vertical-align: middle;
+  font-family: var(--vp-font-family-mono);
+  font-size: 0.86em;
+  background: var(--vp-c-bg-soft);
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 6px;
+  padding: 1px 6px;
+}
+
+/* KaTeX display formulas scroll inside their box on narrow screens */
+.dict-entry .katex-display {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 6px 0;
+  margin: 8px 0;
+}
+
+/* Vietnamese prose substituted back into pre-rendered KaTeX formulas */
+.dict-entry .katex .mord.text {
+  font-family: var(--vp-font-family-base);
+}
+
+/* Centered dictionary title group on the home page */
+.vp-doc > h1 {
+  text-align: center;
+  text-wrap: balance;
+}
+
+.vp-doc .dict-subtitle {
+  margin: 6px 0 26px;
+  text-align: center;
+  font-size: 0.98rem;
+  font-style: italic;
+  color: var(--vp-c-text-2);
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+.vp-doc .dict-count {
+  margin: 0 0 18px;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--vp-c-text-3);
+}

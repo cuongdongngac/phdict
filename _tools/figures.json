@@ -1,0 +1,31 @@
+[
+  {
+    "id": "56041",
+    "hw": "Haddon's model for traffic-related injuries",
+    "file": "fig-56041.png",
+    "alt": "Haddon's matrix: pre-injury, injury and post-injury phases by human, vehicle, physical-environmental and socio-economic factors",
+    "page": 407,
+    "box": [145, 423, 940, 310],
+    "placement": "append"
+  },
+  {
+    "id": "56228",
+    "hw": "herd immunity threshold",
+    "file": "fig-56228.png",
+    "alt": "H = 1 - 1/R0 = (R0 - 1)/R0 = (gT - 1)/gT",
+    "page": 449,
+    "box": [400, 85, 430, 115],
+    "enReplace": ["It is expressed mathematically as ", " where H is"],
+    "viReplace": ["Nó được biểu thị về mặt toán học dưới dạng ", " trong đó H là"]
+  },
+  {
+    "id": "58169",
+    "hw": "rate",
+    "file": "fig-58169.png",
+    "alt": "Rate = number of events in a specified period / number in population at risk of the event × 10^n",
+    "page": 851,
+    "box": [310, 228, 620, 82],
+    "enReplace": ["Rate = (number of events in a specified period) / (number in population at risk of the event)", ""],
+    "viReplace": ["Tỷ suất = (số sự kiện trong một khoảng thời gian xác định) / (số lượng trong quần thể có nguy cơ của sự kiện)", ""]
+  }
+]

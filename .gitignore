@@ -1,0 +1,6 @@
+node_modules/
+site/.vitepress/dist/
+site/.vitepress/cache/
+site/.npm-cache/
+_tools/.npm-cache/
+_work/
