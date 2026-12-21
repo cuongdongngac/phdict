@@ -40,12 +40,16 @@
       data/entries.json      Dữ liệu đã convert (xem mục 2). Commit để chạy offline.
       img/                   Ảnh từ điển (local). Commit.
       vendor/katex/          CSS + font KaTeX (do convert tự copy). Commit.
+      manifest.webmanifest   Khai báo PWA (tên, icon, màu). Commit.
+      sw.js                  Service Worker cache offline-first. Commit. Mỗi lần deploy có đổi nội dung thì tăng CACHE_NAME (v1 -> v2...).
+      offline.html           Trang dự phòng khi ngoại tuyến. Commit.
+      icons/                 Icon PWA (svg + png 32/192/512/maskable + apple-touch). Commit.
     .vitepress/
       config.mts             Title/nav/search/srcExclude (xem mục 6).
       theme/                 Giao diện: xem mục 6.
 ```
 
-**Không bao giờ commit**: `node_modules/`, `dist`, `cache`, `_work/`, file PDF/docx sách gốc (bản quyền), log lỗi tạm (`error.txt`...). File `package-lock.json`: nên commit để build tái lập (nếu đã bỏ sót thì thêm sau cũng được).
+**Không bao giờ commit**: `node_modules/`, `dist`, `cache`, `_work/`, file PDF/docx sách gốc (bản quyền), log lỗi tạm (`error.txt`...), file lạ ở gốc repo (`.claude`, `.envrc`, `.gemini`, `.mcp.json`...). File `package-lock.json`: nên commit để build tái lập (nếu đã bỏ sót thì thêm sau cũng được). Chi tiết xem mục 10.
 
 ---
 
@@ -142,6 +146,7 @@ Copy nguyên thư mục `site/.vitepress/theme/` sang từ điển mới, chỉ 
 - **Cấu hình**: `cleanUrls: true`, CSS KaTeX local trong `head`, `srcExclude` file rule, `outline: false`. KHÔNG bật `search` của VitePress (ô tìm kiếm trên Nav chỉ tìm được trang tĩnh, gây nhầm với ô tra từ điển — ô tra từ duy nhất là `DictSearch` trong trang).
 - Logic tìm kiếm thuần JS nằm ở `theme/lib/dictSearch.mjs` để script kiểm tra dùng chung, không duplicate.
 - **Theme xanh y tế sáng** (lấy tinh thần từ huph.edu.vn): chỉ dùng giao diện sáng (`appearance: false`, không nút đổi tối/sáng, xóa nhánh `.dark`), màu chính `#0066cc` / `#0053a6` / `#003f7d`, nền trắng + mảng xanh nhạt `#f0f6fd` / `#e3eefb`, tiêu đề h1 xanh. Mọi điểm nhấn (link, nút gạt VI/EN, highlight, chữ cái đang chọn) ăn theo biến `--vp-c-brand-*` nên đổi 1 chỗ là đổi cả web; thẻ `theme-color` đồng bộ `#0066cc`.
+- **PWA cài được như app**: `config.mts` khai báo manifest + icon trong `head`, script đầu trang hứng `beforeinstallprompt`; component `PwaInstall` (gắn ở slot `layout-bottom`) hiện nút `Cài app` ngay lần đầu vào web — bấm là gọi `prompt()` cài 1 chạm (trình duyệt không hỗ trợ thì mở bảng hướng dẫn, có bản iOS riêng), nút × ẩn 7 ngày, toast `Đã có bản từ điển mới` khi Service Worker có bản mới; `sw.js` cache offline-first (precache shell + `entries.json`, cache-first cho `/assets/` `/data/` `/img/` `/icons/` `/vendor/`, network-first cho trang HTML, rớt về `offline.html`); `vercel.json` gắn header cho `/sw.js` (không cache) và manifest (đúng Content-Type).
 
 ---
 
@@ -163,7 +168,7 @@ Copy nguyên thư mục `site/.vitepress/theme/` sang từ điển mới, chỉ 
 5. [ ] Lấy hình theo mục 5, chạy lại convert + check.
 6. [ ] Thêm regression guard cho mục đặc biệt của từ điển này vào `check-dict.mjs`.
 7. [ ] `npm run build`, kiểm tra dist có đủ entries.json/ảnh/font, bundle chứa component tra từ.
-8. [ ] Commit (điểm danh file, không `add` bừa, không commit PDF/docx sách) + push + dựng Vercel theo mục 7.
+8. [ ] Commit theo mục 10 (điểm danh từng file, không `add` bừa) + push + dựng Vercel theo mục 7.
 
 ---
 
@@ -174,3 +179,20 @@ Copy nguyên thư mục `site/.vitepress/theme/` sang từ điển mới, chỉ 
 - **Dữ liệu**: mục VI ngắn `Xem ...` không dấu là bình thường; trùng headword thì id mới là chuẩn; mục gộp 2 từ trong 1 entry phải tách theo ngôn ngữ từng đoạn; `*đánh dấu` không khớp headword nào thì bỏ dấu là đúng.
 - **Công thức**: nguồn hay gấp đôi sổ chéo (`\\frac`) lẫn với đơn (`\frac`) — chuẩn hóa hết; chữ Việt trong `\text{}` phải đi đường placeholder, render thẳng sẽ mất chữ.
 - **Hình**: host ảnh remote hay timeout — tải 1 lần rồi reuse file local; ảnh docx nhúng thường mờ hơn cắt từ PDF; thứ tự ảnh trong docx có thể lệch khỏi mục từ, luôn đối chiếu với trang PDF render.
+
+---
+
+## 10. Quy tắc commit (chỉ add đúng file)
+
+Nguyên tắc: **không bao giờ `git add .` / `git add -A`**. Mỗi lần commit làm đúng 3 bước: `status` -> `add` từng file -> soát `diff --cached` rồi mới commit.
+
+1. **Nhìn trước khi add**: chạy `git status --short`, đối chiếu từng dòng với bảng dưới.
+2. **Add điểm danh từng file**: `git add -- <file1> <file2> ...` (liệt kê đúng file mình sửa, ví dụ theo từng loại việc):
+   - Cập nhật dữ liệu: `phdict.xml`, `site/public/data/entries.json`, file ảnh mới trong `site/public/img/`, `_tools/figures.json` (nếu đổi). Lưu ý `entries.json` + ảnh + font tuy do convert sinh ra nhưng **phải commit** để web chạy offline.
+   - Sửa web/theme: file cụ thể trong `site/.vitepress/`, `site/*.md`, `site/vercel.json`, `site/public/` (manifest, `sw.js`, `offline.html`, icon...).
+   - Sửa tool kiểm tra: `_tools/lexonomy-to-json.mjs`, `_tools/check-dict.mjs`, `_tools/pdf-figures.mjs`.
+   - Sửa tài liệu: `BILINGUAL_DICT_RULE.md`, `NAVIGATION_RULE.md`.
+   - Khóa phiên bản (làm 1 lần nếu còn thiếu): `site/package-lock.json`, `_tools/package-lock.json`.
+3. **Soát trước khi commit**: `git diff --cached --stat` phải **chỉ** chứa file đã điểm danh; thấy file lạ là dừng lại kiểm tra, không commit bừa. Message ngắn gọn tiếng Anh một dòng theo kiểu các commit cũ. Agent chuẩn bị commit, user tự `push` (môi trường agent không push được).
+
+**Không commit** (thấy trong `status` thì cứ để đó, không add, không xóa): `node_modules/`, `site/.vitepress/dist/`, mọi thư mục `cache/` + `.npm-cache/`, `_work/` (file tạm, script kiểm tra dùng 1 lần), PDF/docx sách gốc, `error.txt` và log tạm, file lạ ở gốc repo (`.claude`, `.envrc`, `.gemini`, `.mcp.json`...).

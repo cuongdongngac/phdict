@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0a80e0"/>
+      <stop offset="100%" stop-color="#003f7d"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <circle cx="256" cy="225" r="154" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="11" stroke-dasharray="580 390"/>
+  <circle cx="256" cy="225" r="194" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="10" stroke-dasharray="520 700"/>
+  <text x="256" y="238" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-family="system-ui, -apple-system, 'Segoe UI', Arial, sans-serif" font-weight="800" font-size="235">O</text>
+  <circle cx="374" cy="318" r="46" fill="#ffffff"/>
+  <rect x="364" y="290" width="20" height="56" fill="#003f7d"/>
+  <rect x="346" y="308" width="56" height="20" fill="#003f7d"/>
+  <text x="256" y="404" text-anchor="middle" dominant-baseline="central" fill="rgba(255,255,255,0.92)" font-family="system-ui, -apple-system, 'Segoe UI', Arial, sans-serif" font-weight="700" font-size="40">PUBLIC HEALTH</text>
+</svg>
