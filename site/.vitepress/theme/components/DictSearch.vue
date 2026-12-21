@@ -44,7 +44,8 @@
     </div>
 
     <div v-else class="dict-main">
-      <div class="dict-results" role="listbox" :aria-label="t.resultsLabel">
+      <div class="dict-results-wrap">
+      <div ref="resultsEl" class="dict-results" role="listbox" :aria-label="t.resultsLabel" @scroll="updateScrollHint">
         <button
           v-for="(hit, i) in hits"
           :key="hit.entry.id"
@@ -65,6 +66,15 @@
         </button>
         <div v-if="!loading && !hits.length" class="dict-empty">{{ emptyText }}</div>
       </div>
+      <button
+        v-if="showMoreHint"
+        type="button"
+        class="dict-more-hint"
+        @click="scrollResultsDown"
+      >
+        <span aria-hidden="true">▼</span> {{ t.moreBelow }}
+      </button>
+      </div>
 
       <div ref="detailEl" class="dict-detail">
         <Parallel v-if="selected" compact>
@@ -82,7 +92,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, onMounted } from 'vue';
+import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue';
 import { withBase } from 'vitepress';
 import Parallel from './Parallel.vue';
 import { useBilingualMode } from '../composables/useBilingualMode';
@@ -119,6 +129,7 @@ const STR = {
     clear: 'Xóa ô tìm kiếm',
     browse: 'Duyệt theo chữ cái',
     resultsLabel: 'Danh sách kết quả',
+    moreBelow: 'Cuộn xuống để xem thêm',
     pickHint: 'Chọn một mục từ trong danh sách để xem nghĩa đầy đủ.',
     idle: 'Gõ từ cần tra ở trên, hoặc chọn một chữ cái để duyệt toàn bộ từ điển.',
     noResults: 'Không tìm thấy mục từ nào khớp.',
@@ -136,6 +147,7 @@ const STR = {
     clear: 'Clear search',
     browse: 'Browse alphabetically',
     resultsLabel: 'Result list',
+    moreBelow: 'Scroll down for more',
     pickHint: 'Pick an entry from the list to see the full definition.',
     idle: 'Type a word above, or pick a letter to browse the whole dictionary.',
     noResults: 'No matching entries found.',
@@ -166,7 +178,9 @@ const totalEntries = ref(0);
 
 const inputEl = ref<HTMLInputElement | null>(null);
 const detailEl = ref<HTMLElement | null>(null);
+const resultsEl = ref<HTMLElement | null>(null);
 const hitEls = ref<HTMLElement[]>([]);
+const showMoreHint = ref(false);
 
 let index: SearchRow[] = [];
 let byId = new Map<string, DictEntry>();
@@ -211,14 +225,27 @@ function primaryHtml(hit: Hit): string {
   return query.value.trim() ? highlight(text, query.value) : escapeHtml(text);
 }
 
+function updateScrollHint() {
+  const el = resultsEl.value;
+  if (!el) {
+    showMoreHint.value = false;
+    return;
+  }
+  showMoreHint.value = el.scrollHeight - el.scrollTop - el.clientHeight > 24;
+}
+
+function scrollResultsDown() {
+  const el = resultsEl.value;
+  if (!el) return;
+  el.scrollBy({ top: Math.max(120, el.clientHeight * 0.8), behavior: 'smooth' });
+}
+
 function runSearch() {
   activeIdx.value = -1;
   const q = query.value.trim();
   if (q) {
     hits.value = search(index, q, mode.value, 40) as Hit[];
-    return;
-  }
-  if (browseLetter.value) {
+  } else if (browseLetter.value) {
     const side = mode.value;
     hits.value = browseByLetter(index, browseLetter.value, mode.value).map((entry) => ({
       entry: entry as DictEntry,
@@ -226,9 +253,10 @@ function runSearch() {
       side,
       snippet: '',
     }));
-    return;
+  } else {
+    hits.value = [];
   }
-  hits.value = [];
+  void nextTick(updateScrollHint);
 }
 
 function scheduleSearch() {
@@ -249,11 +277,10 @@ function syncUrl() {
 function select(entry: DictEntry) {
   selectedId.value = entry.id;
   syncUrl();
-  if (typeof window !== 'undefined' && window.innerWidth < 900) {
-    requestAnimationFrame(() => {
-      detailEl.value?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
-  }
+  // Both panes scroll locally: a new pick rewinds the reading pane, the list stays put.
+  requestAnimationFrame(() => {
+    detailEl.value?.scrollTo({ top: 0 });
+  });
 }
 
 function openById(id: string) {
@@ -370,6 +397,11 @@ watch(mode, () => {
 
 onMounted(() => {
   loadData();
+  window.addEventListener('resize', updateScrollHint);
+});
+
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', updateScrollHint);
 });
 </script>
 
@@ -440,13 +472,20 @@ onMounted(() => {
 
 .dict-letters {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 4px;
   margin: 0 0 14px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-bottom: 2px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--vp-c-brand-1) transparent;
+  overscroll-behavior-x: contain;
 }
 
 .dict-letter {
   min-width: 30px;
+  flex: 0 0 auto;
   padding: 4px 6px;
   font-size: 12.5px;
   font-weight: 700;
@@ -506,8 +545,11 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  max-height: 72vh;
+  max-height: 56vh;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--vp-c-brand-1) transparent;
   padding-right: 2px;
 }
 
@@ -570,6 +612,12 @@ onMounted(() => {
 .dict-detail {
   min-width: 0;
   scroll-margin-top: calc(var(--book-nav-offset, 64px) + 12px);
+  max-height: calc(100dvh - var(--book-nav-offset, 64px) - 210px);
+  min-height: 240px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--vp-c-brand-1) transparent;
 }
 
 .dict-detail :deep(.parallel-block) {
@@ -585,13 +633,109 @@ onMounted(() => {
   border-radius: 10px;
 }
 
+/* Thin styled scrollbars so users can spot scrollable panes (mobile browsers
+ * still auto-hide them when idle — the peeked row + hint pill are the visible
+ * affordance there). */
+.dict-results::-webkit-scrollbar,
+.dict-detail::-webkit-scrollbar,
+.dict-letters::-webkit-scrollbar {
+  width: 8px;
+  height: 6px;
+}
+
+.dict-results::-webkit-scrollbar-thumb,
+.dict-detail::-webkit-scrollbar-thumb,
+.dict-letters::-webkit-scrollbar-thumb {
+  background: var(--vp-c-brand-1);
+  border-radius: 4px;
+}
+
+.dict-results::-webkit-scrollbar-track,
+.dict-detail::-webkit-scrollbar-track,
+.dict-letters::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.dict-results-wrap {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+}
+
+.dict-more-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 8px;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--vp-c-brand-1);
+  background: var(--vp-c-brand-1);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(0, 102, 204, 0.35);
+  z-index: 2;
+}
+
 @media (max-width: 900px) {
+  /* App shell: the lookup view owns exactly one viewport height; the search
+   * strip + status take what they need and the two panes split the rest,
+   * each scrolling locally (NAVIGATION_RULE.md). */
+  .dict-search {
+    display: flex;
+    flex-direction: column;
+    height: calc(100dvh - var(--book-nav-offset) - 24px - env(safe-area-inset-bottom, 0px));
+    min-height: 0;
+  }
+
+  .dict-sticky,
+  .dict-status {
+    flex: 0 0 auto;
+  }
+
+  .dict-letters {
+    flex-wrap: wrap;
+    overflow-x: visible;
+    overflow-y: auto;
+    /* ~2 rows + a peek of the third so users can tell the strip scrolls */
+    max-height: 78px;
+    overscroll-behavior-y: contain;
+  }
+
   .dict-main {
-    grid-template-columns: minmax(0, 1fr);
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .dict-results-wrap {
+    flex: 0 1 auto;
+    min-height: 0;
+    max-height: 38%;
+    display: flex;
+    flex-direction: column;
   }
 
   .dict-results {
-    max-height: 38vh;
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: none;
+  }
+
+  .dict-detail {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: none;
+    overflow-y: auto;
   }
 }
 

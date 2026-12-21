@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "vitepress dev .",
     "build": "vitepress build .",
+    "postbuild": "node scripts/stamp-sw.mjs",
     "preview": "vitepress preview .",
     "convert": "node ../_tools/lexonomy-to-json.mjs",
     "check": "node ../_tools/check-dict.mjs"

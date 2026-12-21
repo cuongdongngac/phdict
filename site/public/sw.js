@@ -3,8 +3,10 @@
  *   individually so one slow/large file never aborts the whole precache)
  * - Cache-first for static assets/data (/assets/, /data/, /img/, /icons/, /vendor/)
  * - Network-first for HTML pages/navigation with fallback to cache -> /offline.html
- * - Supports SKIP_WAITING message so PwaInstall.vue can prompt "Da co ban moi - Tai lai".
- * Bump CACHE_NAME (v1 -> v2 ...) after every deployed update. */
+ * - Silent update (PWA_UPDATE_RULE.md): a new worker activates immediately,
+ *   no prompt; tabs left open reload only while hidden.
+ * - CACHE_NAME is stamped uniquely into dist/sw.js by the site postbuild
+ *   script on every build; never bump it by hand in this source file. */
 const CACHE_NAME = 'oxford-ph-dict-v1';
 const OFFLINE_URL = '/offline.html';
 
@@ -25,9 +27,12 @@ const PRECACHE_URLS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) =>
-      Promise.all(PRECACHE_URLS.map((url) => cache.add(url).catch(() => undefined))),
-    ),
+    caches
+      .open(CACHE_NAME)
+      .then((cache) =>
+        Promise.all(PRECACHE_URLS.map((url) => cache.add(url).catch(() => undefined))),
+      )
+      .then(() => self.skipWaiting()),
   );
 });
 

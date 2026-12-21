@@ -21,20 +21,6 @@
     </button>
   </div>
 
-  <!-- Service Worker update notification toast -->
-  <div v-if="updateAvailable" class="pwa-update-toast" role="status" aria-live="polite">
-    <span class="pwa-update-text">Đã có bản từ điển mới</span>
-    <button type="button" class="pwa-update-reload" @click="applyUpdate">Tải lại</button>
-    <button
-      type="button"
-      class="pwa-update-close"
-      aria-label="Đóng thông báo cập nhật"
-      @click="updateAvailable = false"
-    >
-      ×
-    </button>
-  </div>
-
   <!-- Install instructions bottom sheet (iOS Safari / fallback browsers) -->
   <Teleport to="body">
     <div v-if="showGuide" class="pwa-sheet-backdrop" @click.self="showGuide = false">
@@ -101,7 +87,6 @@ type PwaWindow = Window & {
 
 const showInstallBtn = ref(false);
 const showGuide = ref(false);
-const updateAvailable = ref(false);
 const isIos = ref(false);
 const isSecureCtx = ref(true);
 const canNativeInstall = ref(false);
@@ -109,8 +94,9 @@ const canNativeInstall = ref(false);
 // IMPORTANT: Keep native Event and ServiceWorker references outside Vue ref()
 // so Vue's Proxy never wraps them (which would cause "Illegal invocation" on .prompt() / .postMessage()).
 let deferredPrompt: BeforeInstallPromptEvent | null = null;
-let waitingWorker: ServiceWorker | null = null;
 let reloading = false;
+let swReg: ServiceWorkerRegistration | null = null;
+let pollTimer = 0;
 
 function isStandalone(): boolean {
   if (typeof window === 'undefined') return false;
@@ -190,34 +176,49 @@ async function onInstallClick() {
   showGuide.value = true;
 }
 
-function applyUpdate() {
-  if (waitingWorker) {
-    waitingWorker.postMessage({ type: 'SKIP_WAITING' });
-  } else {
-    window.location.reload();
-  }
-}
-
+// Silent update (PWA_UPDATE_RULE.md): a new worker is applied in the background
+// with no toast; long-open tabs still pick it up via hourly + visible-tab polling.
 function watchRegistration(reg: ServiceWorkerRegistration) {
-  if (reg.waiting && navigator.serviceWorker.controller) {
-    waitingWorker = reg.waiting;
-    updateAvailable.value = true;
-  }
+  const apply = () => {
+    try {
+      reg.waiting?.postMessage({ type: 'SKIP_WAITING' });
+    } catch {
+      /* ignore */
+    }
+  };
+  if (reg.waiting) apply();
 
   reg.addEventListener('updatefound', () => {
     const installing = reg.installing;
     if (!installing) return;
     installing.addEventListener('statechange', () => {
-      if (installing.state === 'installed' && navigator.serviceWorker.controller) {
-        waitingWorker = reg.waiting || installing;
-        updateAvailable.value = true;
-      }
+      if (installing.state === 'installed' && navigator.serviceWorker.controller) apply();
     });
   });
+
+  const poll = () => {
+    try {
+      void reg.update();
+    } catch {
+      /* ignore */
+    }
+  };
+  pollTimer = window.setInterval(poll, 60 * 60 * 1000);
+  document.addEventListener('visibilitychange', onVisibilityPoll);
+}
+
+function onVisibilityPoll() {
+  if (document.hidden || !swReg) return;
+  try {
+    void swReg.update();
+  } catch {
+    /* ignore */
+  }
 }
 
 function onControllerChange() {
   if (reloading) return;
+  if (!document.hidden) return; // never yank a page being read; reload only while hidden
   reloading = true;
   window.location.reload();
 }
@@ -248,13 +249,18 @@ onMounted(() => {
     navigator.serviceWorker.addEventListener('controllerchange', onControllerChange);
     navigator.serviceWorker
       .register('/sw.js', { scope: '/' })
-      .then((reg) => watchRegistration(reg))
+      .then((reg) => {
+        swReg = reg;
+        watchRegistration(reg);
+      })
       .catch(() => undefined);
   }
 });
 
 onBeforeUnmount(() => {
   if (typeof window === 'undefined') return;
+  window.clearInterval(pollTimer);
+  document.removeEventListener('visibilitychange', onVisibilityPoll);
   window.removeEventListener('beforeinstallprompt', onBeforeInstallPrompt);
   window.removeEventListener('pwa-prompt-ready', onEarlyPromptReady);
   window.removeEventListener('appinstalled', onAppInstalled);
@@ -333,45 +339,6 @@ onBeforeUnmount(() => {
   background: rgba(255, 255, 255, 0.32);
 }
 
-/* Update toast */
-.pwa-update-toast {
-  position: fixed;
-  right: 14px;
-  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
-  z-index: 65;
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 9px 12px 9px 14px;
-  border-radius: 12px;
-  background: var(--vp-c-bg);
-  color: var(--vp-c-text-1);
-  border: 1px solid var(--vp-c-brand-1);
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.pwa-update-reload {
-  border: none;
-  border-radius: 8px;
-  padding: 5px 10px;
-  background: var(--vp-c-brand-1);
-  color: #ffffff;
-  font-size: 12.5px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.pwa-update-close {
-  border: none;
-  background: transparent;
-  color: var(--vp-c-text-2);
-  font-size: 16px;
-  line-height: 1;
-  cursor: pointer;
-  padding: 2px 4px;
-}
 
 /* Guide bottom sheet */
 .pwa-sheet-backdrop {

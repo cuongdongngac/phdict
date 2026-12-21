@@ -1,6 +1,6 @@
 # RULE — Dựng web từ điển song ngữ Anh–Việt (VitePress)
 
-> Tài liệu quy chuẩn để dựng một web tra từ điển mới từ dữ liệu Lexonomy/XML + PDF gốc, không cần trao đổi lại từ đầu. Đọc kèm `NAVIGATION_RULE.md` (ghim thanh điều hướng) khi làm phần giao diện.
+> Tài liệu quy chuẩn để dựng một web tra từ điển mới từ dữ liệu Lexonomy/XML + PDF gốc, không cần trao đổi lại từ đầu. Đọc kèm `NAVIGATION_RULE.md` (ghim thanh điều hướng) khi làm phần giao diện và `PWA_UPDATE_RULE.md` khi đụng tới Service Worker/deploy.
 >
 > Từ điển mẫu đã áp dụng thành công: Oxford Dictionary of Public Health (5.190 mục từ).
 
@@ -21,6 +21,7 @@
 <ten-tu-dien>/
   phdict.xml                 Nguồn Lexonomy (UTF-8). Commit.
   NAVIGATION_RULE.md         Rule ghim điều hướng (dùng chung). Commit.
+  PWA_UPDATE_RULE.md           Rule tự cập nhật PWA ngầm (dùng chung). Commit.
   BILINGUAL_DICT_RULE.md     File này. Commit.
   package.json               Script delegate về site/ (dev/build/preview/convert/check).
   .gitignore                 node_modules/, dist, cache, _work/. KHÔNG ignore entries.json.
@@ -41,7 +42,7 @@
       img/                   Ảnh từ điển (local). Commit.
       vendor/katex/          CSS + font KaTeX (do convert tự copy). Commit.
       manifest.webmanifest   Khai báo PWA (tên, icon, màu). Commit.
-      sw.js                  Service Worker cache offline-first. Commit. Mỗi lần deploy có đổi nội dung thì tăng CACHE_NAME (v1 -> v2...).
+      sw.js                  Service Worker cache offline-first. Commit. CACHE_NAME do postbuild đóng dấu tự động mỗi lần build (xem PWA_UPDATE_RULE.md), không sửa tay.
       offline.html           Trang dự phòng khi ngoại tuyến. Commit.
       icons/                 Icon PWA (svg + png 32/192/512/maskable + apple-touch). Commit.
     .vitepress/
@@ -146,7 +147,7 @@ Copy nguyên thư mục `site/.vitepress/theme/` sang từ điển mới, chỉ 
 - **Cấu hình**: `cleanUrls: true`, CSS KaTeX local trong `head`, `srcExclude` file rule, `outline: false`. KHÔNG bật `search` của VitePress (ô tìm kiếm trên Nav chỉ tìm được trang tĩnh, gây nhầm với ô tra từ điển — ô tra từ duy nhất là `DictSearch` trong trang).
 - Logic tìm kiếm thuần JS nằm ở `theme/lib/dictSearch.mjs` để script kiểm tra dùng chung, không duplicate.
 - **Theme xanh y tế sáng** (lấy tinh thần từ huph.edu.vn): chỉ dùng giao diện sáng (`appearance: false`, không nút đổi tối/sáng, xóa nhánh `.dark`), màu chính `#0066cc` / `#0053a6` / `#003f7d`, nền trắng + mảng xanh nhạt `#f0f6fd` / `#e3eefb`, tiêu đề h1 xanh. Mọi điểm nhấn (link, nút gạt VI/EN, highlight, chữ cái đang chọn) ăn theo biến `--vp-c-brand-*` nên đổi 1 chỗ là đổi cả web; thẻ `theme-color` đồng bộ `#0066cc`.
-- **PWA cài được như app**: `config.mts` khai báo manifest + icon trong `head`, script đầu trang hứng `beforeinstallprompt`; component `PwaInstall` (gắn ở slot `layout-bottom`) hiện nút `Cài app` ngay lần đầu vào web — bấm là gọi `prompt()` cài 1 chạm (trình duyệt không hỗ trợ thì mở bảng hướng dẫn, có bản iOS riêng), nút × ẩn 7 ngày, toast `Đã có bản từ điển mới` khi Service Worker có bản mới; `sw.js` cache offline-first (precache shell + `entries.json`, cache-first cho `/assets/` `/data/` `/img/` `/icons/` `/vendor/`, network-first cho trang HTML, rớt về `offline.html`); `vercel.json` gắn header cho `/sw.js` (không cache) và manifest (đúng Content-Type).
+- **PWA cài được như app**: `config.mts` khai báo manifest + icon trong `head`, script đầu trang hứng `beforeinstallprompt`; component `PwaInstall` (gắn ở slot `layout-bottom`) hiện nút `Cài app` ngay lần đầu vào web — bấm là gọi `prompt()` cài 1 chạm (trình duyệt không hỗ trợ thì mở bảng hướng dẫn, có bản iOS riêng), nút × ẩn 7 ngày, cập nhật ngầm không toast theo PWA_UPDATE_RULE.md (worker mới tự kích hoạt, tab ẩn tự tải lại); `sw.js` cache offline-first (precache shell + `entries.json`, cache-first cho `/assets/` `/data/` `/img/` `/icons/` `/vendor/`, network-first cho trang HTML, rớt về `offline.html`); `vercel.json` gắn header cho `/sw.js` (không cache) và manifest (đúng Content-Type).
 
 ---
 
@@ -191,7 +192,7 @@ Nguyên tắc: **không bao giờ `git add .` / `git add -A`**. Mỗi lần comm
    - Cập nhật dữ liệu: `phdict.xml`, `site/public/data/entries.json`, file ảnh mới trong `site/public/img/`, `_tools/figures.json` (nếu đổi). Lưu ý `entries.json` + ảnh + font tuy do convert sinh ra nhưng **phải commit** để web chạy offline.
    - Sửa web/theme: file cụ thể trong `site/.vitepress/`, `site/*.md`, `site/vercel.json`, `site/public/` (manifest, `sw.js`, `offline.html`, icon...).
    - Sửa tool kiểm tra: `_tools/lexonomy-to-json.mjs`, `_tools/check-dict.mjs`, `_tools/pdf-figures.mjs`.
-   - Sửa tài liệu: `BILINGUAL_DICT_RULE.md`, `NAVIGATION_RULE.md`.
+   - Sửa tài liệu: `BILINGUAL_DICT_RULE.md`, `NAVIGATION_RULE.md`, `PWA_UPDATE_RULE.md`.
    - Khóa phiên bản (làm 1 lần nếu còn thiếu): `site/package-lock.json`, `_tools/package-lock.json`.
 3. **Soát trước khi commit**: `git diff --cached --stat` phải **chỉ** chứa file đã điểm danh; thấy file lạ là dừng lại kiểm tra, không commit bừa. Message ngắn gọn tiếng Anh một dòng theo kiểu các commit cũ. Agent chuẩn bị commit, user tự `push` (môi trường agent không push được).
 

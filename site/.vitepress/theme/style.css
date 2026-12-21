@@ -266,3 +266,18 @@ html[data-bilingual-mode='en'] .nav-bi .nav-vi {
   font-size: 0.85rem;
   color: var(--vp-c-text-3);
 }
+
+/* Lookup page app shell on mobile (NAVIGATION_RULE.md): compact page padding
+ * (the 24px + safe-area here must match the .dict-search height calc in
+ * DictSearch.vue), slim hero, no doc pager — the lookup view owns the viewport. */
+@media (max-width: 900px) {
+  .VPDoc:has(.dict-search) {
+    padding: 12px 14px calc(12px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  .VPDoc:has(.dict-search) .vp-doc > h1,
+  .VPDoc:has(.dict-search) .dict-subtitle,
+  .VPDoc:has(.dict-search) .VPDocFooter {
+    display: none !important;
+  }
+}
