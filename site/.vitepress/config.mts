@@ -33,27 +33,6 @@ export default defineConfig({
   themeConfig: {
     siteTitle: 'Oxford Public Health Dict',
 
-    search: {
-      provider: 'local',
-      options: {
-        translations: {
-          button: {
-            buttonText: 'Tìm kiếm',
-            buttonAriaLabel: 'Tìm kiếm trong trang',
-          },
-          modal: {
-            noResultsText: 'Không tìm thấy kết quả cho',
-            resetButtonTitle: 'Xóa từ khóa',
-            footer: {
-              selectText: 'Chọn',
-              navigateText: 'Di chuyển',
-              closeText: 'Đóng',
-            },
-          },
-        },
-      },
-    },
-
     nav: [
       { text: bi('Tra từ', 'Lookup'), link: '/' },
       { text: bi('Hướng dẫn', 'Guide'), link: '/guide' },

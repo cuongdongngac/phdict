@@ -103,17 +103,6 @@ body {
     gap: 2px;
   }
 
-  .VPNavBarSearch {
-    flex-grow: 0 !important;
-    padding-left: 0 !important;
-  }
-
-  .VPNavBarSearch .DocSearch-Button {
-    width: 34px !important;
-    padding: 0 6px !important;
-    justify-content: center;
-  }
-
   .VPNavBarHamburger {
     width: 38px !important;
   }

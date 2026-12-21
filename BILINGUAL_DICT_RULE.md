@@ -139,7 +139,7 @@ Copy nguyên thư mục `site/.vitepress/theme/` sang từ điển mới, chỉ 
 - **Mỗi mục từ là 1 khối `Parallel` 1 cột**: nút `+EN/+VI` và nhấp đúp để mở ngôn ngữ thứ hai ngay dưới. Tham chiếu trong bài bấm là nhảy tới mục từ.
 - **Ô tra từ `DictSearch`**: tìm không dấu (`ruong` ra `ruồng`), khớp chuỗi con (không bắt buộc gõ từ đầu), xếp hạng khớp chuẩn > đầu từ > đầu chữ > trong từ > trong nội dung; dải A–Z duyệt theo chiều đang tra; URL `?q=&id=` chia sẻ được; phím Enter/mũi tên/Esc.
 - **Bố cục**: nội dung full-width; cụm tìm kiếm + chữ cái ghim dưới Nav trên mọi thiết bị (tầng/z-index theo `NAVIGATION_RULE.md`).
-- **Cấu hình**: `search: local` tiếng Việt, `cleanUrls: true`, CSS KaTeX local trong `head`, `srcExclude` file rule, `outline: false`.
+- **Cấu hình**: `cleanUrls: true`, CSS KaTeX local trong `head`, `srcExclude` file rule, `outline: false`. KHÔNG bật `search` của VitePress (ô tìm kiếm trên Nav chỉ tìm được trang tĩnh, gây nhầm với ô tra từ điển — ô tra từ duy nhất là `DictSearch` trong trang).
 - Logic tìm kiếm thuần JS nằm ở `theme/lib/dictSearch.mjs` để script kiểm tra dùng chung, không duplicate.
 - **Theme xanh y tế sáng** (lấy tinh thần từ huph.edu.vn): chỉ dùng giao diện sáng (`appearance: false`, không nút đổi tối/sáng, xóa nhánh `.dark`), màu chính `#0066cc` / `#0053a6` / `#003f7d`, nền trắng + mảng xanh nhạt `#f0f6fd` / `#e3eefb`, tiêu đề h1 xanh. Mọi điểm nhấn (link, nút gạt VI/EN, highlight, chữ cái đang chọn) ăn theo biến `--vp-c-brand-*` nên đổi 1 chỗ là đổi cả web; thẻ `theme-color` đồng bộ `#0066cc`.
 
